@@ -12,3 +12,6 @@ export const PlusIcon = () => (<svg {...base} width={26} height={26} strokeWidth
 export const CheckIcon = () => (<svg {...base} width={18} height={18} strokeWidth={2.5}><path d="M5 12l5 5L20 7" /></svg>);
 export const SparkIcon = () => (<svg {...base}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>);
 export const PlayIcon = () => (<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>);
+export const PeopleIcon = () => (<svg {...base}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.5" /><path d="M16 14.6c2.6.1 4.6 1.8 5.3 4.9" /></svg>);
+export const BackIcon = () => (<svg {...base}><path d="M15 5l-7 7 7 7" /></svg>);
+export const SearchIcon = () => (<svg {...base} width={18} height={18}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>);

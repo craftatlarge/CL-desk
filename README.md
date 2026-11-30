@@ -1,85 +1,82 @@
 # C@L Desk
 
-**From CRAFT@Large.** An assistant for the organizing work around creative practice:
-community partners, workshops, teaching, papers, grants and press. So makers can stay in the work.
+**From CRAFT@Large.** An assistant for the organizing work around co-making, built on the C@L frame of
+**People · Places · Products**, plus the **Programs** that connect them.
 
-This is a prototype. Every screen uses sample data, and the partner organizations are fictional.
-The **Chat** tab gives real AI answers once you add a Claude API key. Without one, it uses demo replies.
+> It takes time for place making. It takes people to make a place.
+> Access to a place with the right people can build good products.
 
-| Tab | What it shows |
+The app has two faces:
+
+| Who | What they see |
 |---|---|
-| **Today** | What C@L Desk handled, your protected focus time, the rest of the day |
-| **Chat** | Drafts announcements, emails, grant text and pitches. Nothing goes out without your approval |
-| **Field notes** | Voice notes, photos, participant quotes and notes from workshops and meetups, tagged by project |
-| **Pipeline** | Partners, grants, papers and press pitches, each with a status and next step |
+| **Anyone with the link** | A demo with fictional sample data. The demo chat answers with sample replies, or with live AI once they enter the demo passcode. |
+| **Signed-in team members** | The real C@L Desk: **Today** (what's coming up, to-dos), **Chat** (reads and updates the records), **Field notes**, and **Collective** (People, Places, Products, Programs, and how they're linked). |
+
+Only emails listed in the database's `members` table can see real data. Everyone else gets nothing back,
+even if they sign in.
 
 ---
 
-## 1. Run it on your computer (about 10 minutes)
+## Setup
 
-**You need:** [VS Code](https://code.visualstudio.com) and [Node.js](https://nodejs.org) (the "LTS" version).
+### 1. The database (Supabase)
 
-1. In VS Code: **File → Open Folder…** and choose the `cal-desk` folder.
-2. Open the terminal: **Terminal → New Terminal**.
-3. Install everything (first time only):
+1. In your Supabase project, open **SQL Editor → New query**.
+2. Paste all of `supabase/schema.sql` and click **Run**. This creates the tables and privacy rules.
+3. Add team members (the history file you were given already adds the CRAFT@Large Gmail):
+   ```sql
+   insert into members (email) values ('someone@example.com');
    ```
-   npm install
-   ```
-4. Start the app:
-   ```
-   npm run dev
-   ```
-   Your browser opens at http://localhost:5173. To stop the app, click the terminal and press `Ctrl + C`.
+4. **Authentication → URL Configuration**:
+   - **Site URL:** your Vercel address, e.g. `https://cl-desk-topaz.vercel.app`
+   - **Redirect URLs:** add the same address, plus `http://localhost:5173` for local testing.
+5. **Project Settings → API**: copy the **Project URL** and the **anon / publishable key**.
+   Never use the `service_role` / secret key in this app.
 
-### Turn on the real AI chat
+### 2. The website (Vercel)
 
-1. Get an API key at [console.anthropic.com](https://console.anthropic.com). You add a few dollars of credit; a demo like this uses very little.
-2. In VS Code, make a copy of `.env.example` and name it `.env`.
-3. Paste your key after `ANTHROPIC_API_KEY=`, and choose a passcode after `DEMO_PASSCODE=`.
-4. Stop the app (`Ctrl + C`) and run `npm run dev` again. The Chat tab now says **Live AI**.
+In your Vercel project: **Settings → Environment Variables**, add:
 
-The `.env` file never gets uploaded to GitHub, so your key stays private.
+| Name | Value |
+|---|---|
+| `ANTHROPIC_API_KEY` | your Claude API key |
+| `DEMO_PASSCODE` | the word for the public demo chat |
+| `VITE_SUPABASE_URL` | Supabase Project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon / publishable key |
+
+Then **Deployments → ⋯ → Redeploy**.
+
+### 3. Sign in
+
+Open the site, click **Team sign in** (or the round initial button on the demo's Today screen), enter your
+team email, and open the link Supabase emails you.
+
+### Running on a computer (optional)
+
+```
+npm install
+npm run dev
+```
+Put the same variables in a `.env` file (copy `.env.example`).
 
 ---
 
-## 2. Put it online for friends and family (about 10 minutes)
+## Privacy rules built in
 
-1. Go to [vercel.com](https://vercel.com) and **sign up with GitHub**.
-2. Click **Add New… → Project**, and import `craftatlarge/cal-desk`.
-   If you don't see it, click **Adjust GitHub App Permissions** and give Vercel access to the `craftatlarge` organization.
-3. Before clicking Deploy, open **Environment Variables** and add:
-   - `ANTHROPIC_API_KEY`: your key
-   - `DEMO_PASSCODE`: the word you'll tell family (for example, `quilt`)
-4. Click **Deploy**. After a minute you get a link like `cal-desk.vercel.app` to share.
-
-Anyone with the link can look around. Only people with the passcode can use the live AI chat,
-so strangers can't spend your API credit.
-
-Every time new code is pushed to GitHub, Vercel updates the site automatically.
-
----
-
-## 3. Make it yours
-
-- **Change the sample content:** edit `src/data.js` (names, meetups, partners, grants, notes).
-- **Change how the assistant talks and what it knows:** edit `systemPrompt()` in `lib/assistant.js`.
-- **Change colors and fonts:** the variables at the top of `src/styles.css` (`--accent` is the pink).
+- Real data lives only in Supabase, never in this code repository.
+- People's contact details are stored only when you add them, with a "consented to contact" flag.
+- Field notes have a "consented to share" flag for quotes and photos.
+- Research data collected under an IRB protocol belongs in the systems that protocol names, not here.
 
 ## How it's built
 
 ```
-src/            the app you see (React)
-  data.js       all sample content
-  screens/      Today, Chat, Field notes, Pipeline
-lib/assistant.js  the assistant's instructions and the call to Claude
-api/chat.js     the online version of the chat (runs on Vercel)
-vite.config.js  runs the same chat locally during `npm run dev`
+src/demo/         the public demo (sample data in src/demo/data.js)
+src/real/         the signed-in app: Today, Chat, Notes, Collective
+src/real/kinds.js which fields People, Places, Products and Programs have
+lib/assistant.js  demo chat
+lib/live.js       team chat: Claude with tools to search, add, link and update records
+api/chat.js       the chat endpoint on Vercel
+supabase/         database setup
 ```
-
-## Privacy and next steps
-
-- Keep this separate from university systems: connect only CRAFT@Large accounts
-  (for example bronxcraftatlarge@gmail.com), never a work email or calendar.
-- Photos and quotes from participants need their consent before they're shared.
-- Ideas for later: connect the CRAFT@Large Gmail and Google Calendar, save field notes
-  to a database, and add voice-note transcription.

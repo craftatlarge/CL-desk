@@ -1,13 +1,20 @@
-import { SunIcon, ChatIcon, NotesIcon, PipelineIcon } from './Icons.jsx';
+import { SunIcon, ChatIcon, NotesIcon, PipelineIcon, PeopleIcon } from './Icons.jsx';
 
-const tabs = [
+export const demoTabs = [
   { id: 'today', label: 'Today', Icon: SunIcon },
   { id: 'chat', label: 'Chat', Icon: ChatIcon },
   { id: 'notes', label: 'Field notes', Icon: NotesIcon },
   { id: 'pipeline', label: 'Pipeline', Icon: PipelineIcon }
 ];
 
-export default function TabBar({ tab, setTab }) {
+export const realTabs = [
+  { id: 'today', label: 'Today', Icon: SunIcon },
+  { id: 'chat', label: 'Chat', Icon: ChatIcon },
+  { id: 'notes', label: 'Field notes', Icon: NotesIcon },
+  { id: 'collective', label: 'Collective', Icon: PeopleIcon }
+];
+
+export default function TabBar({ tab, setTab, tabs = demoTabs }) {
   return (
     <nav className="tabbar" aria-label="Main">
       {tabs.map(({ id, label, Icon }) => (

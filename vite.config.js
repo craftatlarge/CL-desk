@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { handleChat, status } from './lib/assistant.js';
+import { handleLiveChat } from './lib/live.js';
 
 // Runs /api/chat inside the dev server, so `npm run dev` is all you need locally.
 // On Vercel, api/chat.js does the same job.
@@ -20,7 +21,11 @@ function localApi(env) {
         for await (const chunk of req) raw += chunk;
         let body = {};
         try { body = JSON.parse(raw || '{}'); } catch { return send(400, { error: 'Bad JSON.' }); }
-        const result = await handleChat(body, env);
+        const auth = req.headers.authorization || '';
+        const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+        const result = token && token !== 'undefined'
+          ? await handleLiveChat({ messages: body.messages, token }, env)
+          : await handleChat(body, env);
         send(result.status, result.body);
       });
     }
